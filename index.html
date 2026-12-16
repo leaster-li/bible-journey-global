@@ -3,19 +3,201 @@
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,sans-serif}main,header{width:min(94%,1000px);margin:auto;padding:0 12px}header,nav,.row,.item{display:flex;align-items:center;gap:12px}header{justify-content:space-between;padding-block:26px}b.brand{font-size:20px;display:flex;align-items:center;gap:10px}nav{gap:4px}button,select{font:inherit;color:inherit;cursor:pointer;background:transparent;border:0;border-radius:14px;padding:12px 17px;font-weight:600}button:hover{filter:brightness(.94);box-shadow:inset 0 0 0 2px #9195aa55}button:disabled{opacity:.55;cursor:default}nav button{color:var(--muted);font-size:14px}nav .on,.soft,select{background:var(--soft);color:var(--accent)}.primary{background:var(--accent);color:var(--ink)}.panel,.item{background:var(--paper);border:1px solid var(--line);border-radius:22px;padding:24px}.item{width:100%;text-align:left;padding:18px;gap:16px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}.hero{border-radius:28px;position:relative;overflow:hidden;padding:44px;isolation:isolate}.art{position:absolute;inset:0;width:100%;height:100%;z-index:-1}small,.sub{color:var(--muted);font-size:14px;font-weight:450;display:block}.tag{font-size:13px;letter-spacing:2px;font-weight:750;text-transform:uppercase}.row{flex-wrap:wrap}.between{justify-content:space-between}h1,h2,p{margin:0 0 18px}h1{line-height:1.16;font-size:clamp(32px,4vw,46px)}h2{margin-top:30px;font-size:24px}.center{text-align:center}.narrow{max-width:670px;margin:auto}.symbol{display:grid;place-items:center;background:var(--soft);color:var(--accent);width:52px;height:52px;border-radius:16px;flex-shrink:0;font-size:24px}main{padding-bottom:110px}svg.ic{width:22px;height:22px;vertical-align:middle;margin-right:5px}.symbol svg{margin:0}#msg{position:fixed;bottom:100px;left:50%;transform:translateX(-50%);background:#242239;color:white;border-radius:15px;padding:12px;z-index:10}#msg:empty{display:none}
 @media(max-width:760px){header{padding-block:19px;justify-content:center}nav{position:fixed;bottom:0;left:0;width:100%;background:var(--paper);z-index:5;padding:8px 4px calc(8px + env(safe-area-inset-bottom));border-top:1px solid var(--line);justify-content:space-around}nav button{padding:8px;font-size:13px;flex:1}nav svg.ic{display:block;margin:0 auto 3px}.grid{grid-template-columns:1fr;gap:10px}.hero,.panel{padding:23px}main{width:98%}.item{padding:15px}button{padding:12px}h2{margin-top:22px}}
 progress{accent-color:var(--accent);width:100%;height:12px;display:block;margin:10px 0 14px}.chap{margin-top:24px}.chap summary{cursor:pointer;font-size:18px;font-weight:650;padding:12px 0}.chap summary::marker{color:var(--accent)}.focus{outline:2px solid var(--accent);outline-offset:-2px}.mission{padding:16px;border-radius:16px;background:var(--soft);margin:20px auto}.item small{margin-top:2px}.item{overflow-wrap:anywhere}button:focus-visible{outline:3px solid var(--accent)}@media(max-width:430px){.hero h1{overflow-wrap:break-word}.brand{font-size:18px!important}}@media(prefers-reduced-motion:reduce){.orb{animation:none}}</style><header><b class=brand></b><nav></nav></header><main></main><div id=msg role=status></div>
-<script>
+<script type="importmap">{"imports":{"@huggingface/transformers":"https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.5.2/dist/transformers.min.js"}}</script><script>
 const $=s=>document.querySelector(s),main=$('main'),ico=k=>'<svg class=ic viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=1.8 stroke-linecap=round stroke-linejoin=round aria-hidden=true><path d="'+({home:'M3 10L12 3L21 10V21H15V14H9V21H3Z',book:'M12 6Q8 3 2 5V20Q8 18 12 21Q16 18 22 20V5Q16 3 12 6V21',heart:'M12 21C-9 6 8 0 12 7C16 0 33 6 12 21Z',moon:'M20 15A9 9 0 0 1 9 3A9.4 9.4 0 1 0 20 15Z',mic:'M9 5a3 3 0 0 1 6 0v7a3 3 0 0 1-6 0ZM5 11a7 7 0 0 0 14 0M12 18v4',sound:'M3 9h4l6-5v16l-6-5H3ZM16 8q4 4 0 8M19 5q7 7 0 14',star:'M12 2L15 9L22 10L17 15L18 22L12 18L6 22L7 15L2 10L9 9Z',sun:'M17 12a5 5 0 1 1-10 0a5 5 0 1 1 10 0M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1 1M18 18l1 1M5 19l1-1M18 6l1-1'})[k]+'"/></svg>'
 let data={},timer,notice,clean=()=>{}
 try{data=JSON.parse(localStorage[document.title]||'{}')}catch{}
 function note(t){$('#msg').textContent=t;clearTimeout(notice);notice=setTimeout(()=>$('#msg').textContent='',4000)}
 function save(){try{localStorage[document.title]=JSON.stringify(data)}catch{note('Storage unavailable. Progress stays in this tab.')}}
-function show(n,html){clean();clearInterval(timer);window.speechSynthesis?.cancel();$('nav').innerHTML=tabs.map(([s,k],i)=>'<button class="'+(i==n?'on':'')+'" onclick="go('+i+')">'+ico(k)+s+'</button>').join('');main.innerHTML=html;scrollTo(0,0)}
-function say(t,lang='en-US',rate=.88){if(!window.speechSynthesis)return note('Speech unavailable in this browser.');speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(t);u.lang=lang;u.rate=rate;u.voice=speechSynthesis.getVoices().find(v=>v.lang.replace('_','-')===lang)||null;u.onerror=e=>{if(!['canceled','interrupted'].includes(e.error))note('Check your device’s '+lang+' voice settings.')};speechSynthesis.speak(u)}
+function show(n,html){clean();clearInterval(timer);stopVoice();$('nav').innerHTML=tabs.map(([s,k],i)=>'<button class="'+(i==n?'on':'')+'" onclick="go('+i+')">'+ico(k)+s+'</button>').join('');main.innerHTML=html;scrollTo(0,0)}
+const byId=id=>document.getElementById(id)
+const files=new Map()
+let generation=0,activeAudio,objectUrl,enginePromise,engineReady=false,busy=Promise.resolve()
+function stopVoice(){
+ generation++
+ if(activeAudio){activeAudio.pause();activeAudio.removeAttribute('src');activeAudio.load();activeAudio=null}
+ if(objectUrl){URL.revokeObjectURL(objectUrl);objectUrl=null}
+}
+function audioPanel(k){
+ return `<section class="narration" aria-label="Narration">
+ <div class="row between"><div class="row"><span class="wave" aria-hidden="true">${[7,14,22,12,27,18,10,16,7].map(h=>'<i style="height:'+h+'px"></i>').join('')}</span><div><b>Michael</b><small>American English · AI narration</small></div></div>
+ <select aria-label="Reading speed" id="tempo" onchange="speedChange()">${[.85,.95,1,1.1,1.2].map(x=>'<option value="'+x+'" '+((data.narrationSpeed||1)===x?'selected':'')+'>'+x+'×</option>').join('')}</select></div>
+ <div class="row playbar"><button class="primary" id="startVoice" onclick="beginVoice(${k},false)">${ico('sound')}${k<30?'Listen to full day':'Listen'}</button>
+ ${k<30?'<button class="soft" id="verseOnly" onclick="beginVoice('+k+',true)">Verse only</button>':''}
+ <button class="soft" id="halt" hidden onclick="resetVoice()">Stop</button></div>
+ <audio hidden id="record" controls preload="none"></audio>
+ <small role="status" id="report">${initialStatus()}</small>
+ <progress id="rendering" aria-label="Preparing narration" hidden></progress>
+ </section>`
+}
+function initialStatus(){return engineReady?'Voice ready · Rendered on this device.':'First listen may download about 100 MB for the voice. Wi-Fi recommended.'}
+function speedChange(){data.narrationSpeed=Number(byId('tempo').value);save();if(activeAudio)activeAudio.playbackRate=data.narrationSpeed}
+function resetVoice(msg){
+ stopVoice()
+ if(!byId('record'))return
+ for(let id of ['startVoice','verseOnly'])if(byId(id))byId(id).disabled=false
+ byId('record').hidden=byId('halt').hidden=byId('rendering').hidden=true
+ byId('report').textContent=msg||initialStatus()
+}
+function sections(k,only){
+ const raw=k<30?days[k].slice(2,only?3:6):texts[k-30][2].split('|')
+ return raw.map((t,j)=>({text:t.replace(/\bLORD\b/g,'Lord').replace(/\bGOD\b/g,'God').replace(/[’]/g,"'").replace(/\s+/g,' ').trim(),gap:k<30?[1.1,1.05,1.85,.4][j]:.7}))
+}
+function getEngine(){
+ if(!enginePromise)enginePromise=(async()=>{
+ let lib
+ try{lib=await import('https://cdn.jsdelivr.net/npm/kokoro-js@1.2.1/dist/kokoro.web.js')}
+ catch{lib=await import('https://unpkg.com/kokoro-js@1.2.1/dist/kokoro.web.js')}
+ const engine=await lib.KokoroTTS.from_pretrained('onnx-community/Kokoro-82M-v1.0-ONNX',{device:'wasm',dtype:'q8',progress_callback:p=>{
+ if(p.status==='progress'&&p.total>5000000&&byId('report')&&!byId('rendering').hidden)
+ byId('report').textContent='Loading Michael · '+Math.round(p.loaded/1048576)+' of '+Math.round(p.total/1048576)+' MB'
+ }})
+ engineReady=true;return engine
+ })().catch(e=>{enginePromise=null;throw e})
+ return enginePromise
+}
+function makeWav(chunks,rate){
+ const n=chunks.reduce((a,b)=>a+b.length,0)
+ const buf=new ArrayBuffer(44+2*n),v=new DataView(buf)
+ function tag(i,t){for(let a=0;a<t.length;a++)v.setUint8(i+a,t.charCodeAt(a))}
+ const u=(i,x)=>v.setUint32(i,x,true),h=(i,x)=>v.setUint16(i,x,true)
+ tag(0,'RIFF');u(4,36+n*2);tag(8,'WAVEfmt ');u(16,16);h(20,1);h(22,1);u(24,rate);u(28,rate*2);h(32,2);h(34,16);tag(36,'data');u(40,n*2)
+ let i=44
+ for(const a of chunks)for(let x of a){v.setInt16(i,Math.round(32767*x),true);i+=2}
+ return new Blob([buf],{type:'audio/wav'})
+}
+function balance(a,sr){
+ let power=0,count=0,first=a.length,last=0
+ for(let i=0;i<a.length;i++){let x=a[i];if(!Number.isFinite(x))throw Error('invalid audio')
+ if(Math.abs(x)>.008){power+=x*x;count++;first=Math.min(i,first);last=i}}
+ if(count<100)throw Error('no speech')
+ let b=a.slice(Math.max(0,first-Math.floor(sr*.09)),last+Math.floor(sr*.21))
+ const gain=Math.min(4,.16/Math.sqrt(power/count)),fade=sr*.008
+ for(let i=0;i<b.length;i++)b[i]=.94*Math.tanh(b[i]*gain/.94)*Math.min(1,i/fade,(b.length-1-i)/fade)
+ return b
+}
+async function renderVoice(k,only,token){
+ let model=await getEngine(),parts=sections(k,only),pcm=[],rate=24000
+ for(let [i,part] of parts.entries()){
+ if(token!==generation)return
+ byId('report').textContent='Preparing narration · '+(i+1)+' of '+parts.length
+ byId('rendering').max=parts.length;byId('rendering').value=i
+ const result=await model.generate(part.text,{voice:'am_michael',speed:.93})
+ if(token!==generation)return
+ rate=result.sampling_rate||24000
+ pcm.push(balance(result.audio,rate),new Float32Array(Math.round(rate*(i+1===parts.length ? .3 : part.gap))))
+ }
+ return makeWav(pcm,rate)
+}
+async function beginVoice(k,only){
+ resetVoice('Preparing Michael’s voice…')
+ const token=generation,key=k+'-'+only,el=activeAudio=byId('record')
+ byId('halt').hidden=false;byId('rendering').hidden=false;byId('rendering').removeAttribute('value')
+ for(let id of ['startVoice','verseOnly'])if(byId(id))byId(id).disabled=true
+ try{
+ let blob=files.get(key)
+ if(!blob&&location.protocol!=='file:'){
+ try{
+ let res=await fetch(audioFile(k,only),{signal:AbortSignal.timeout(6000)})
+ if(res.ok&&res.headers.get('content-type')?.includes('audio/'))blob=await res.blob()
+ }catch{}
+ }
+ if(token!==generation)return
+ if(!blob){
+ const produce=()=>token===generation?renderVoice(k,only,token):null
+ const current=busy.then(produce);busy=current.catch(()=>{})
+ blob=await current
+ }
+ if(token!==generation)return
+ if(!blob||blob.size<1000)throw Error('empty audio')
+ files.set(key,blob)
+ if(files.size>5)files.delete(files.keys().next().value)
+ el.src=objectUrl=URL.createObjectURL(blob);el.hidden=false;el.playbackRate=data.narrationSpeed||1
+ byId('rendering').hidden=true
+ for(let id of ['startVoice','verseOnly'])if(byId(id))byId(id).disabled=false
+ const show=s=>{if(token===generation)byId('report').textContent=s}
+ el.onplay=()=>show(only?'Scripture · '+days[k][1]:k<30?'Day '+(k+1)+' · '+days[k][0]:texts[k-30][1])
+ el.onpause=()=>show('Paused');el.onended=()=>show('Finished · Press play to listen again.')
+ el.onerror=()=>{if(token===generation){files.delete(key);resetVoice('Audio could not play. Please retry.')}}
+ try{await el.play()}catch{show('Your reading is ready. Press play above.')}
+ }catch(e){if(token===generation){console.warn(e);resetVoice('Narration could not load. Check your connection and try again, or continue reading below.')}}
+}
+window.addEventListener('pagehide',()=>resetVoice())
+
+function studio(){
+ show(0,`<article class=narrow><div class=tag>Audio workshop · Michael</div><h1>Prepare the recordings</h1><p>Preview day 9 first. Export prepares 40 complete readings and 30 short verses on this computer. Keep the tab open and your device awake. No files are published automatically.</p>
+ <div class=panel><p class=verse>${days[8][2]}</p><small>Proverbs 15:1 · King James Version</small></div>
+ ${audioPanel(8)}
+ <button id=exporter class=primary onclick="exportAll()">Create MP3 bundle</button>
+ <button class=soft id=cancelExport hidden onclick="studio()">Cancel</button>
+ <p id=studioNote role=status style="margin-top:18px"></p><a id=mp3zip style="color:var(--accent)" hidden>Download all 70 MP3 files</a></article>`)
+}
+function helperJS(src){
+ return new Promise((ok,no)=>{const tag=document.createElement('script');tag.src=src;tag.onload=ok;tag.onerror=no;document.head.appendChild(tag)})
+}
+async function exportAll(){
+ resetVoice('Preparing recordings…')
+ const token=generation
+ for(let key of ['exporter','startVoice','verseOnly'])byId(key).disabled=true
+ byId('cancelExport').hidden=false
+ const log=byId('studioNote')
+ try{
+ log.textContent='Loading the audio encoder…'
+ if(!window.lamejs)await helperJS('https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js')
+ if(!window.JSZip)await helperJS('https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js')
+ const zip=new JSZip()
+ for(let n=0;n<70;n++){
+ if(token!==generation)return
+ const k=n%40,only=n>=40
+ log.textContent='Recording '+(n+1)+' of 70 · '+(k<30?days[k][0]:texts[k-30][1])
+ byId('rendering').hidden=false
+ let wav=files.get(k+'-'+only)
+ if(!wav||wav.type!=='audio/wav'){
+ const task=busy.then(()=>token===generation?renderVoice(k,only,token):null)
+ busy=task.catch(()=>{});wav=await task
+ }
+ if(token!==generation)return
+ const bytes=await wav.arrayBuffer(),pcm=new Int16Array(bytes,44)
+ const mp=new lamejs.Mp3Encoder(1,new DataView(bytes).getUint32(24,true),80)
+ const blocks=[]
+ for(let j=0;j<pcm.length;j+=1152)blocks.push(new Uint8Array(mp.encodeBuffer(pcm.subarray(j,j+1152))))
+ blocks.push(new Uint8Array(mp.flush()))
+ zip.file(audioFile(k,only),new Uint8Array(await new Blob(blocks).arrayBuffer()))
+ await new Promise(ok=>setTimeout(ok,10))
+ }
+ const result=await zip.generateAsync({type:'blob'})
+ if(token!==generation)return
+ const link=byId('mp3zip');link.href=URL.createObjectURL(result);link.download='Michael-70-MP3.zip';link.hidden=false
+ log.textContent='Ready. Unzip the bundle and upload the 70 MP3 files beside index.html.'
+ }catch(err){if(token===generation){console.warn(err);log.textContent='Export interrupted. Check the network and try again in desktop Chrome.'}}
+ finally{if(token===generation){resetVoice();byId('exporter').disabled=false;byId('cancelExport').hidden=true}}
+}
+function audioFile(k,only){return (only?'verse-':'bible-')+String(k+1).padStart(2,'0')+'.mp3'}
+
 function btn(t,f,c='soft'){return '<button class="'+c+'" onclick="'+f+'">'+t+'</button>'}
-window.speechSynthesis?.getVoices()
+
 </script>
 <style>
 :root{--bg:#0c1226;--paper:#151e37;--line:#293453;--soft:#252e4a;--accent:#ffdcaa;--ink:#242038;--fg:#f7f5ff;--muted:#b8c2dc}h1,h2,.brand,.verse{font-family:Georgia,serif;font-weight:400}.hero{background:#20284b}.hero h1{max-width:540px;font-size:clamp(31px,4vw,44px);margin:24px 0 12px}.tag,.brand svg,sup{color:var(--accent)}.verse{font-size:22px;line-height:1.8}.orb{height:145px;width:145px;border-radius:50%;margin:48px auto;background:radial-gradient(circle at 35% 25%,#fff4cc,#ffa982 48%,#8f75b4);box-shadow:0 0 65px #ffbc8355;animation:breathe 10s ease-in-out infinite paused}@keyframes breathe{50%{transform:scale(1.33)}}@media(max-width:760px){.hero{padding-bottom:130px}.hero .art{width:155%;left:-47%;top:24%;height:85%}.hero{background:linear-gradient(#1c2348,#524478)}.hero:before{content:'';position:absolute;inset:0;background:linear-gradient(#1c2348 25%,transparent 76%);z-index:-1}.hero h1{font-size:29px}}
+:root{--bg:#0b1620;--paper:#112532;--line:#28414c;--accent:#f6d6a0;--fg:#f6f2e9;--soft:#1d3744;--ink:#10242c;--muted:#b3c6cc}
+body{background:radial-gradient(ellipse 95% 600px at 50% 0,#163341,transparent),var(--bg);min-height:100vh}
+main,header{width:min(96%,1040px)}header{padding:24px 12px;margin-bottom:12px}
+.brand{letter-spacing:-.5px}b.brand{font-size:23px}.tag{font-size:11px;letter-spacing:2.5px}
+.hero{padding:52px 44px;border:1px solid #ffffff20}.hero .art{filter:saturate(.65)}
+.hero h1{font-size:clamp(34px,5vw,54px);max-width:58%;letter-spacing:-1.3px}
+h1,h2{letter-spacing:-.5px}.narrow{max-width:710px}.narrow h1{margin:22px 0 24px}
+.panel,.mission,.item,.narration{box-shadow:0 10px 36px #030a101f}
+.panel .verse{font-size:clamp(22px,3vw,27px);line-height:1.55}
+.narration{padding:19px 22px;border-radius:20px;margin:16px 0;background:linear-gradient(115deg,#173846,#112431);border:1px solid #385360}
+.narration b{font-family:Georgia,serif;font-weight:400;font-size:21px}.narration small{font-size:13px}
+.narration select{font-size:16px;padding:9px;color:var(--fg);color-scheme:dark}
+.narration audio{width:100%;height:40px;color-scheme:dark;margin:0 0 10px}
+.narration progress{height:5px;margin-bottom:0}.wave{display:flex;gap:3px;align-items:center;color:var(--accent)}.wave i{width:2px;border-radius:6px;background:currentColor}
+.playbar{margin:16px 0 12px;gap:8px}.playbar button{font-size:15px;padding:11px 15px}
+[hidden]{display:none!important}button,select{border-radius:13px}button:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+button.primary{background:#f6d6a0}.mission{border-left:2px solid var(--accent);padding:24px}.mission .verse{line-height:1.5}.narrow>p:not(.verse,.tag){font-size:18px;line-height:1.75}
+.narrow>h2{font-size:28px}.item:hover{background:#193746}summary{color:var(--fg)}.chap{border-top:1px solid var(--line);padding-top:8px}
+@media(max-width:760px){.hero{padding:28px 22px 138px}.hero h1{max-width:100%;font-size:34px}.narration{padding:15px}.playbar button{padding:10px 12px}.narration .row{gap:8px}.narration .wave{display:none}header{padding:19px 0 10px}main{padding-inline:9px}.panel{padding:20px}.narrow .verse{font-size:21px}.narration small{font-size:12px}nav{z-index:10}}
 </style><script>
 const tabs=[['Today','home'],['Read','book'],['Rest','moon'],['Saved','heart']]
 $('.brand').innerHTML=ico('book')+document.title
@@ -53,21 +235,28 @@ function finish(i){
  show(0,`<div class="narrow center panel"><p class=tag>${data.done.length} of 30 complete</p><h1>${data.done.length===30?'Thirty days of faith':'Day '+(i+1)+' complete'}</h1><p>${data.done.length===30?'You have finished every devotional. Revisit a favourite whenever you wish.':'Next up · '+days[next][0]}</p>${btn('Back to plan','go(0)','primary')} ${data.done.length===30?btn('Saved','go(3)'):btn('Day '+(next+1),'daily('+next+')')}</div>`)
 }
 function daily(i){
+ if(location.protocol!=='file:'&&location.hash!=='#day-'+(i+1))history.replaceState(null,'','#day-'+(i+1))
  let [t,r,v,f,q,p]=days[i]
- show(0,`<article class=narrow><div class="row between"><span class=tag>Day ${i+1} of 30</span>${btn('All days','go(0)')}</div><h1 style="margin-top:20px">${t}</h1><div class=panel><p class=verse>${v}</p><small>${r} · King James Version</small></div><div class=row style="margin-top:16px">${btn(ico('sound')+'Listen','hearDay('+i+')')+btn('Stop','window.speechSynthesis?.cancel()')}<button class=soft id=keep onclick="keep(${i})">${data.kept.includes(i)?'Saved ✓':'Save'}</button></div><h2>Reflection</h2><p>${f}</p><div class=mission><p class=tag>For a quiet moment</p><p class=verse>${q}</p>${btn('Meditate on this verse','meditate('+(10+i)+')','primary')}</div><h2>Prayer</h2><p class=verse>${p}</p>${btn(data.done.includes(i)?'Already complete · Continue':'Complete day '+(i+1),'finish('+i+')','primary')}</article>`)
+ show(0,`<article class=narrow><div class="row between"><span class=tag>Day ${i+1} of 30</span>${btn('All days','go(0)')}</div><h1 style="margin-top:20px">${t}</h1><div class=panel><p class=verse>${v}</p><small>${r} · King James Version</small></div>${audioPanel(i)}<div class=row><button class=soft id=keep onclick="keep(${i})">${data.kept.includes(i)?'Saved ✓':'Save'}</button></div><h2>Reflection</h2><p>${f}</p><div class=mission><p class=tag>For a quiet moment</p><p class=verse>${q}</p>${btn('Meditate on this verse','meditate('+(10+i)+')','primary')}</div><h2>Prayer</h2><p class=verse>${p}</p>${btn(data.done.includes(i)?'Already complete · Continue':'Complete day '+(i+1),'finish('+i+')','primary')}</article>`)
 }
-function hearDay(i){say(days[i].slice(2).join(' '),'en-US',.83)}
+
 days.forEach(([t,r,v])=>texts.push([r,t,v]))
 function kept(){return '<div class=grid>'+data.kept.map(i=>tile(days[i][0],'Day '+(i+1)+' · '+days[i][1],'heart','daily('+i+')')).join('')+'</div>'}
 data.saved??=[]
 const art=`<svg class=art preserveAspectRatio="xMidYMid slice" viewBox="0 0 1000 430"><defs><linearGradient id=s x2="0" y2="1"><stop stop-color="#192249"/><stop offset=".42" stop-color="#8265a5"/><stop offset=".66" stop-color="#ffab87"/><stop offset="1" stop-color="#274575"/></linearGradient><linearGradient id=f><stop stop-color="#131b3a"/><stop offset="1" stop-color="#16183a" stop-opacity="0"/></linearGradient><radialGradient id=g><stop stop-color="#ffd797"/><stop offset="1" stop-color="#ffb883" stop-opacity="0"/></radialGradient></defs><rect width="1000" height="430" fill="url(#s)"/>${Array.from({length:155},(_,i)=>`<circle cx="${(i*137)%1000}" cy="${i*i%194}" r="${.45+i%4*.28}" fill="#fff5cd"/>`).join('')}<circle cx="790" cy="153" r="150" fill="url(#g)"/><circle cx="790" cy="153" r="49" fill="#fff1c7"/><path fill="#8a688e" d="M0 290V180L500 134L612 236L679 210L785 269L922 189L1000 220V290Z"/><path fill="#484d7d" d="M0 290V156L520 196L610 258L695 246L768 290M800 290L900 235L932 238L1000 180V290"/><path fill="#242e58" d="M0 300V140L500 220L630 274L720 300M820 305L940 262L1000 216V305"/>${Array.from({length:55},(_,i)=>`<rect x="${787+Math.sin(i*7)*i-15}" y="${293+i*2.6}" width="${10+i*1.1}" height="1.6" fill="#ffe4ab" opacity=".68"/>`).join('')}<path fill="#111932" d="M0 430V210L520 314L713 430M850 430L1000 336V430"/>${Array.from({length:65},(_,i)=>`<path transform="translate(${1000-i*2} ${344+i*1.4}) scale(${.25+(65-i)*(i%7)/230})" fill="#111932" d="M0 -100L-12 -60H-7L-19 -30H-10L-24 2H24L10 -30H19L7 -60H12Z"/>`).join('')}<rect width="760" height="430" fill="url(#f)"/></svg>`
 const tile=(a,b,k,f)=>`<button class=item onclick="${f}"><span class=symbol>${ico(k)}</span><span>${a}<small>${b}</small></span></button>`
 function list(ids){return '<div class=grid>'+ids.map(i=>tile(texts[i][1],texts[i][0],i<7?'book':'moon','read('+i+')')).join('')+'</div>'}
-function go(n){if(!n)return show(0,home());show(n,[null,`<h1>Scripture</h1><p>Selected passages · King James Version</p>${list([0,1,2,3,4,5,6])}`,`<h1>Rest tonight</h1>${tile('Quiet meditation','Reflect on Scripture in silence','sun','meditate()')}<h2>Bedtime prayers</h2>${list([7,8,9])}`,`<h1>Saved</h1>${data.kept.length||data.saved.length?kept()+list(data.saved):'<p>Open a reading or prayer and tap Save to keep it here.</p>'+btn('Browse Scripture','go(1)')}`][n])}
+function go(n){if(location.hash.startsWith('#day-'))history.replaceState(null,'',location.pathname+location.search);if(!n)return show(0,home());show(n,[null,`<h1>Scripture</h1><p>Selected passages · King James Version</p>${list([0,1,2,3,4,5,6])}`,`<h1>Rest tonight</h1>${tile('Quiet meditation','Reflect on Scripture in silence','sun','meditate()')}<h2>Bedtime prayers</h2>${list([7,8,9])}`,`<h1>Saved</h1>${data.kept.length||data.saved.length?kept()+list(data.saved):'<p>Open a reading or prayer and tap Save to keep it here.</p>'+btn('Browse Scripture','go(1)')}`][n])}
 function toggle(i){data.saved=data.saved.includes(i)?data.saved.filter(x=>x!=i):[i,...data.saved];save();read(i)}
-function read(i){let [r,t,v]=texts[i];show(i<7?1:2,`<div class=narrow><p class=tag>${i<7?'King James Version':r}</p><h1>${i<7?r:t}</h1><div class=row>${btn(ico('sound')+'Listen','listen('+i+')')+btn('Stop','window.speechSynthesis?.cancel()')+btn(data.saved.includes(i)?'Saved ✓':'Save','toggle('+i+')')}</div><div class=verse style="margin:24px 0">${v.split('|').map((s,j)=>'<p>'+(i<7?'<sup>'+((+r.split(':')[1]?.split('–')[0]||1)+j)+'</sup> ':'')+s+'</p>').join('')}</div>${btn(i<7?'Next reading':'Next prayer','read('+(i==6?0:i==9?7:i+1)+')','primary')} ${btn('Meditate','meditate('+(i<7?i:2)+')')}</div>`)}
-function listen(i){say(texts[i][2].replaceAll('|',' '),'en-US',.8)}
+function read(i){let [r,t,v]=texts[i];show(i<7?1:2,`<div class=narrow><p class=tag>${i<7?'King James Version':r}</p><h1>${i<7?r:t}</h1>${audioPanel(30+i)}<div class=row>${btn(data.saved.includes(i)?'Saved ✓':'Save','toggle('+i+')')}</div><div class=verse style="margin:24px 0">${v.split('|').map((s,j)=>'<p>'+(i<7?'<sup>'+((+r.split(':')[1]?.split('–')[0]||1)+j)+'</sup> ':'')+s+'</p>').join('')}</div>${btn(i<7?'Next reading':'Next prayer','read('+(i==6?0:i==9?7:i+1)+')','primary')} ${btn('Meditate','meditate('+(i<7?i:2)+')')}</div>`)}
+
 function meditate(i=2){show(2,`<div class="panel narrow center"><div class=tag>Silent meditation · ${texts[i][0]}</div><div class=orb></div><p class=verse>${texts[i][2].split('|')[0]}</p><p id=clock>Let your breathing settle.</p><select aria-label="Duration" id=mins>${[1,3,5,10].map(m=>'<option value='+m+'>'+m+' min</option>').join('')}</select> ${btn('Start','run(this)','primary')} ${btn('Reset','meditate('+i+')')+(i>=10?'<p style=margin-top:18px>'+btn('Back to devotional','daily('+(i-10)+')')+'</p>':'')}</div>`)}
 let remain,end
 function run(b){let m=$('#mins'),o=$('.orb');if(b.textContent=='Pause'){remain=Math.max(0,end-Date.now());clearInterval(timer);b.textContent='Resume';o.style.animationPlayState='paused';return}end=Date.now()+(b.textContent=='Resume'?remain:m.value*60000);m.disabled=true;b.textContent='Pause';o.style.animationPlayState='running';timer=setInterval(()=>{let s=Math.ceil((end-Date.now())/1000);$('#clock').textContent=s>0?Math.floor(s/60)+':'+String(s%60).padStart(2,'0'):'Session complete. Go in peace.';if(s<=0){clearInterval(timer);b.textContent='Start';m.disabled=false;o.style.animationPlayState='paused'}},200)}
-go(0)</script></html>
+function route(){
+ if(location.hash==="#studio")return studio()
+ let m=location.hash.match(/^#day-(\d{1,2})$/)
+ if(m&&+m[1]>0&&+m[1]<=30)daily(+m[1]-1);else go(0)
+}
+window.addEventListener('hashchange',route)
+route()</script></html>
