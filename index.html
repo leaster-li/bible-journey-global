@@ -20,17 +20,16 @@ function stopVoice(){
 }
 function audioPanel(k){
  return `<section class="narration" aria-label="Narration">
- <div class="row between"><div class="row"><span class="wave" aria-hidden="true">${[7,14,22,12,27,18,10,16,7].map(h=>'<i style="height:'+h+'px"></i>').join('')}</span><div><b>Michael</b><small>American English · AI narration</small></div></div>
- <select aria-label="Reading speed" id="tempo" onchange="speedChange()">${[.85,.95,1,1.1,1.2].map(x=>'<option value="'+x+'" '+((data.narrationSpeed||1)===x?'selected':'')+'>'+x+'×</option>').join('')}</select></div>
  <div class="row playbar"><button class="primary" id="startVoice" onclick="beginVoice(${k},false)">${ico('sound')}${k<30?'Listen to full day':'Listen'}</button>
  ${k<30?'<button class="soft" id="verseOnly" onclick="beginVoice('+k+',true)">Verse only</button>':''}
- <button class="soft" id="halt" hidden onclick="resetVoice()">Stop</button></div>
+ <button class="soft" id="halt" hidden onclick="resetVoice()">Stop</button>
+ <select aria-label="Reading speed" id="tempo" onchange="speedChange()">${[.85,.95,1,1.1,1.2].map(x=>'<option value="'+x+'" '+((data.narrationSpeed||1)===x?'selected':'')+'>'+x+'×</option>').join('')}</select></div>
  <audio hidden id="record" controls preload="none"></audio>
  <small role="status" id="report">${initialStatus()}</small>
  <progress id="rendering" aria-label="Preparing narration" hidden></progress>
  </section>`
 }
-function initialStatus(){return engineReady?'Voice ready · Rendered on this device.':'First listen may download about 100 MB for the voice. Wi-Fi recommended.'}
+function initialStatus(){return engineReady?'Ready to play.':'First play may use about 100 MB. Wi-Fi recommended.'}
 function speedChange(){data.narrationSpeed=Number(byId('tempo').value);save();if(activeAudio)activeAudio.playbackRate=data.narrationSpeed}
 function resetVoice(msg){
  stopVoice()
@@ -50,7 +49,7 @@ function getEngine(){
  catch{lib=await import('https://unpkg.com/kokoro-js@1.2.1/dist/kokoro.web.js')}
  const engine=await lib.KokoroTTS.from_pretrained('onnx-community/Kokoro-82M-v1.0-ONNX',{device:'wasm',dtype:'q8',progress_callback:p=>{
  if(p.status==='progress'&&p.total>5000000&&byId('report')&&!byId('rendering').hidden)
- byId('report').textContent='Loading Michael · '+Math.round(p.loaded/1048576)+' of '+Math.round(p.total/1048576)+' MB'
+ byId('report').textContent='Loading audio · '+Math.round(p.loaded/1048576)+' of '+Math.round(p.total/1048576)+' MB'
  }})
  engineReady=true;return engine
  })().catch(e=>{enginePromise=null;throw e})
@@ -90,7 +89,7 @@ async function renderVoice(k,only,token){
  return makeWav(pcm,rate)
 }
 async function beginVoice(k,only){
- resetVoice('Preparing Michael’s voice…')
+ resetVoice('Preparing audio…')
  const token=generation,key=k+'-'+only,el=activeAudio=byId('record')
  byId('halt').hidden=false;byId('rendering').hidden=false;byId('rendering').removeAttribute('value')
  for(let id of ['startVoice','verseOnly'])if(byId(id))byId(id).disabled=true
@@ -125,7 +124,7 @@ async function beginVoice(k,only){
 window.addEventListener('pagehide',()=>resetVoice())
 
 function studio(){
- show(0,`<article class=narrow><div class=tag>Audio workshop · Michael</div><h1>Prepare the recordings</h1><p>Preview day 9 first. Export prepares 40 complete readings and 30 short verses on this computer. Keep the tab open and your device awake. No files are published automatically.</p>
+ show(0,`<article class=narrow><div class=tag>Audio workshop</div><h1>Prepare the recordings</h1><p>Preview day 9 first. Export prepares 40 complete readings and 30 short verses on this computer. Keep the tab open and your device awake. No files are published automatically.</p>
  <div class=panel><p class=verse>${days[8][2]}</p><small>Proverbs 15:1 · King James Version</small></div>
  ${audioPanel(8)}
  <button id=exporter class=primary onclick="exportAll()">Create MP3 bundle</button>
@@ -167,7 +166,7 @@ async function exportAll(){
  }
  const result=await zip.generateAsync({type:'blob'})
  if(token!==generation)return
- const link=byId('mp3zip');link.href=URL.createObjectURL(result);link.download='Michael-70-MP3.zip';link.hidden=false
+ const link=byId('mp3zip');link.href=URL.createObjectURL(result);link.download='Readings-70-MP3.zip';link.hidden=false
  log.textContent='Ready. Unzip the bundle and upload the 70 MP3 files beside index.html.'
  }catch(err){if(token===generation){console.warn(err);log.textContent='Export interrupted. Check the network and try again in desktop Chrome.'}}
  finally{if(token===generation){resetVoice();byId('exporter').disabled=false;byId('cancelExport').hidden=true}}
@@ -193,11 +192,12 @@ h1,h2{letter-spacing:-.5px}.narrow{max-width:710px}.narrow h1{margin:22px 0 24px
 .narration select{font-size:16px;padding:9px;color:var(--fg);color-scheme:dark}
 .narration audio{width:100%;height:40px;color-scheme:dark;margin:0 0 10px}
 .narration progress{height:5px;margin-bottom:0}.wave{display:flex;gap:3px;align-items:center;color:var(--accent)}.wave i{width:2px;border-radius:6px;background:currentColor}
-.playbar{margin:16px 0 12px;gap:8px}.playbar button{font-size:15px;padding:11px 15px}
+.playbar select{margin-left:auto}.playbar{margin:0 0 12px;gap:8px}.playbar button{font-size:15px;padding:11px 15px}
 [hidden]{display:none!important}button,select{border-radius:13px}button:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 button.primary{background:#f6d6a0}.mission{border-left:2px solid var(--accent);padding:24px}.mission .verse{line-height:1.5}.narrow>p:not(.verse,.tag){font-size:18px;line-height:1.75}
 .narrow>h2{font-size:28px}.item:hover{background:#193746}summary{color:var(--fg)}.chap{border-top:1px solid var(--line);padding-top:8px}
 @media(max-width:760px){.hero{padding:28px 22px 138px}.hero h1{max-width:100%;font-size:34px}.narration{padding:15px}.playbar button{padding:10px 12px}.narration .row{gap:8px}.narration .wave{display:none}header{padding:19px 0 10px}main{padding-inline:9px}.panel{padding:20px}.narrow .verse{font-size:21px}.narration small{font-size:12px}nav{z-index:10}}
+@media(max-width:490px){.narration{padding:12px}.narration .playbar{gap:6px}.narration .playbar button{font-size:14px;padding:10px}.playbar select{padding:8px 3px;font-size:16px}.playbar svg.ic{display:none}}
 </style><script>
 const tabs=[['Today','home'],['Read','book'],['Rest','moon'],['Saved','heart']]
 $('.brand').innerHTML=ico('book')+document.title
