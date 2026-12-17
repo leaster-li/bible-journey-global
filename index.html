@@ -67,7 +67,7 @@ function beginVoice(k,only){
  catch{done('Tap ▶ on the player or open the MP3 below.')}
 }
 window.addEventListener('pagehide',()=>resetVoice())
-function audioFile(k,only){return (only?'verse-':'bible-')+String(k+1).padStart(2,'0')+'.mp3'}
+function audioFile(k,only){return (only?'verse-':'bible-')+String(k+1).padStart(2,'0')+'.mp3?v=michael20261217'}
 
 function btn(t,f,c='soft'){return '<button class="'+c+'" onclick="'+f+'">'+t+'</button>'}
 
